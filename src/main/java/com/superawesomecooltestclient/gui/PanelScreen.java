@@ -78,7 +78,7 @@ abstract class PanelScreen extends Screen {
 		long tick = System.currentTimeMillis();
 		for (int i = 0; i < 54; i++) {
 			int sx = Math.floorMod(i * 97 + i * i * 13, Math.max(1, width));
-			int sy = Math.floorMod(i * 53 + i * i * 7, Math.max(1, height));
+			int sy = Math.floorMod(i * 53 + i * i * 7 + (int) (tick / (90L + (i % 6) * 35L)), Math.max(1, height));
 			float twinkle = (float) (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(tick / (260.0 + (i % 5) * 90.0) + i)));
 			int alpha = Math.round(90 + 150 * twinkle);
 			int star = (alpha << 24) | 0x00DDEBFF;
