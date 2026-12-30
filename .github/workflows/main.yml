@@ -53,14 +53,6 @@ jobs:
             cp -a src/. "$PROJECT_DIR/src/"
           fi
 
-      - name: Upload merged project source
-        uses: actions/upload-artifact@v4
-        with:
-          name: merged-minecraft-mod-source
-          path: extracted/
-          if-no-files-found: error
-          retention-days: 1
-
       - name: Build with Gradle
         run: |
           set -euo pipefail
@@ -71,3 +63,14 @@ jobs:
           else
             gradle --no-daemon build
           fi
+
+      - name: Upload built mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-CLIENT-JAR
+          path: |
+            ${{ env.PROJECT_DIR }}/build/libs/*.jar
+            !${{ env.PROJECT_DIR }}/build/libs/*-sources.jar
+            !${{ env.PROJECT_DIR }}/build/libs/*-javadoc.jar
+          if-no-files-found: error
+          retention-days: 14
