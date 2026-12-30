@@ -76,14 +76,26 @@ abstract class PanelScreen extends Screen {
 			context.fill(0, y1, width, y2, blend(topColor, bottomColor, t));
 		}
 		long tick = System.currentTimeMillis();
+		int screenWidth = Math.max(1, width);
+		int screenHeight = Math.max(1, height);
+		// Client-side animated starfield. Positions are deterministic, so no per-frame allocations are needed.
 		for (int i = 0; i < 54; i++) {
-			int sx = Math.floorMod(i * 97 + i * i * 13, Math.max(1, width));
-			int sy = Math.floorMod(i * 53 + i * i * 7 + (int) (tick / (90L + (i % 6) * 35L)), Math.max(1, height));
+			int baseX = Math.floorMod(i * 97 + i * i * 13, screenWidth);
+			int speed = 18 + (i % 7) * 9;
+			int startY = Math.floorMod(i * 53 + i * i * 7, screenHeight);
+			int sy = Math.floorMod(startY + (int) (tick * speed / 1000L), screenHeight);
+			int drift = (int) (tick / 850L + i * 3L) % 17 - 8;
+			int sx = Math.floorMod(baseX + drift, screenWidth);
 			float twinkle = (float) (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(tick / (260.0 + (i % 5) * 90.0) + i)));
-			int alpha = Math.round(90 + 150 * twinkle);
+			int alpha = Math.round(75 + 165 * twinkle);
 			int star = (alpha << 24) | 0x00DDEBFF;
 			int size = i % 9 == 0 ? 2 : 1;
 			context.fill(sx, sy, sx + size, sy + size, star);
+			// A few brighter stars get a short, soft falling trail.
+			if (i % 6 == 0) {
+				int trailAlpha = Math.round(35 + 65 * twinkle);
+				context.fill(sx, sy - 4, sx + 1, sy, (trailAlpha << 24) | 0x00BBD9FF);
+			}
 		}
 		context.fill(0, 0, width, height, 0x16000000);
 	}
