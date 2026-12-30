@@ -40,18 +40,26 @@ jobs:
           fi
           echo "PROJECT_DIR=$project_dir" >> "$GITHUB_ENV"
 
-      - name: Upload extracted project for inspection
-        uses: actions/upload-artifact@v4
-        with:
-          name: extracted-minecraft-mod-source
-          path: extracted/
-          if-no-files-found: error
-          retention-days: 1
-
       - name: Remove machine-specific Gradle Java path
         run: |
           set -euo pipefail
           find "$PROJECT_DIR" -name gradle.properties -type f -exec sed -i '/^[[:space:]]*org\.gradle\.java\.home[[:space:]]*=/d' {} +
+
+      - name: Apply committed source changes
+        run: |
+          set -euo pipefail
+          if [ -d src ]; then
+            mkdir -p "$PROJECT_DIR/src"
+            cp -a src/. "$PROJECT_DIR/src/"
+          fi
+
+      - name: Upload merged project source
+        uses: actions/upload-artifact@v4
+        with:
+          name: merged-minecraft-mod-source
+          path: extracted/
+          if-no-files-found: error
+          retention-days: 1
 
       - name: Build with Gradle
         run: |
